@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- Preserve observed TiviMate VOD context across background/foreground transitions and resume on fresh matching playback evidence. Report background, missing context and unavailable positions instead of a stale tracking status.
+
 - Add optional, per-device TiviMate VOD tracking to a user-configured Scrob instance, with a passive Android observer, exact identity checks and observed positions only. Live TV and ambiguous media are excluded. Playback metadata leaves the server only after enabling this integration; see PRIVACY.md. Experimental: hidden positions and unobserved endings cannot be inferred.
 
 ### TLS security — October 2026

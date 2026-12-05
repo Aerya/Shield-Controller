@@ -992,5 +992,10 @@
     "Ambiguous or unidentified title": "Titre ambigu ou non identifié",
     "TiviMate operation failed. Check the observer, Scrob URL and API key.": "Opération TiviMate impossible. Vérifiez l’observateur, l’URL Scrob et la clé API.",
     "Last observed position": "Dernière position observée",
-    "No observed position yet": "Aucune position observée pour le moment"
+    "No observed position yet": "Aucune position observée pour le moment",
+    "TiviMate in background; waiting for visible playback": "TiviMate en arrière-plan ; en attente du retour au lecteur",
+    "Waiting for confirmed VOD context": "En attente d’un contexte VOD confirmé",
+    "Live TV excluded": "TV en direct exclue",
+    "VOD menu; waiting for playback": "Menu VOD ; en attente de lecture",
+    "Waiting for a fresh visible playback position": "En attente d’une nouvelle position de lecture visible"
 }

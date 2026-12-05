@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+- Conserver le contexte VOD TiviMate lors d’un passage en arrière-plan et reprendre le suivi sur une nouvelle observation concordante. Afficher l’attente réelle lorsque le contexte ou la position manque.
+
 - Ajoute le suivi VOD TiviMate facultatif par appareil vers une instance Scrob choisie par l’utilisateur : observateur Android passif, identité vérifiée et positions observées uniquement. La TV et les médias ambigus sont exclus. Les métadonnées de lecture sont transmises seulement après activation ; voir PRIVACY.md. Fonction expérimentale : les positions masquées et les fins non observées ne sont pas déduites.
 
 ### Sécurité TLS — octobre 2026

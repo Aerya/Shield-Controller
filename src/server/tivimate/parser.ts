@@ -23,6 +23,7 @@ export interface ParserState {
     section: 'movie' | 'episode' | 'tv' | 'unknown';
     selected: string;
     selectedAt: number;
+    background?: boolean;
     lastEpisode?: { title: string; season: number; episode: number } | null;
     nodes: { text: string; description?: string }[];
 }
@@ -30,6 +31,7 @@ export const emptyParser = (): ParserState => ({
     section: 'unknown',
     selected: '',
     selectedAt: 0,
+    background: false,
     lastEpisode: null,
     nodes: [],
 });
@@ -59,15 +61,19 @@ function seconds(value: string): number | undefined {
 export function observe(state: ParserState, row: Observation): Reading | null {
     if (row.nodes) state.nodes = row.nodes;
     else if (!row.same_snapshot) state.nodes = [];
-    if (
-        row.kind === 'connected' ||
-        row.kind === 'read_error' ||
-        row.kind === 'expired' ||
-        row.tivimate_foreground === false
-    ) {
+    if (row.kind === 'connected' || row.kind === 'read_error' || row.kind === 'expired') {
         Object.assign(state, emptyParser());
         return null;
     }
+    // Backgrounding is not navigation to TV. Keep VOD context, discard stale nodes,
+    // and require a fresh foreground observation before reporting any position.
+    if (row.tivimate_foreground === false) {
+        state.nodes = [];
+        state.background = true;
+        return null;
+    }
+    if (state.background && row.tivimate_foreground !== true) return null;
+    if (row.tivimate_foreground === true) state.background = false;
     const labels = row.event_text ?? [];
     if (row.kind === 'TYPE_VIEW_CLICKED') {
         const section = labels.length === 1 ? normalized(labels[0]!) : '';
