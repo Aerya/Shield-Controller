@@ -1,4 +1,5 @@
 import { t } from '../../client/Language';
+import { tivimatePanel } from './TivimatePanel';
 
 interface Measurement {
     at: string;
@@ -127,6 +128,7 @@ export class MaintenancePanel {
             el('p', `${data.manufacturer} ${data.model} · SDK ${data.sdk} · ${t('Android user')}: ${data.user}`),
             this.message,
         );
+        this.container.append(tivimatePanel(this.serial));
         const compatibility = this.section(
             'Compatibility',
             data.googleTv

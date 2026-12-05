@@ -199,3 +199,7 @@ Opening the DNS panel automatically detects public IPs and DNS resolvers through
 - **[Genymobile/scrcpy](https://github.com/Genymobile/scrcpy)** — screen mirroring.
 
 **GPL-3.0-only** — see [LICENSE](LICENSE). Upstream copyright notices are preserved.
+
+### TiviMate to Scrob tracking (experimental)
+
+**Maintenance → TiviMate → Scrob** configures VOD tracking per device: passive Android companion, Scrob URL/API key and a progress interval up to 30 minutes. Live TV and ambiguous identities are excluded. Hidden positions are never extrapolated; completion requires observed evidence. French/English navigation labels are supported. Android 8+ and the primary Android user are required. The server stores private state under `DATA_ROOT/tivimate`; its API never returns the saved key. Disable sync and observation separately from the panel. See the [integration notes and limitations](docs/integrations/tivimate-scrob.md) (French).

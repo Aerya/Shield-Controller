@@ -973,5 +973,22 @@
     "Accessibility settings unavailable. Nothing changed.": "Paramètres d’accessibilité indisponibles. Aucune modification.",
     "Other accessibility services are globally disabled. Enable the companion from TV settings to avoid activating them.": "D’autres services d’accessibilité sont globalement désactivés. Activez le compagnon depuis les paramètres de la TV pour éviter de les activer.",
     "Accessibility settings changed. Refresh and try again.": "Les paramètres d’accessibilité ont changé. Actualisez et réessayez.",
-    "Android did not apply remote accessibility. Refresh its status before retrying.": "Android n’a pas appliqué l’accessibilité du compagnon. Actualisez son état avant de réessayer."
+    "Android did not apply remote accessibility. Refresh its status before retrying.": "Android n’a pas appliqué l’accessibilité du compagnon. Actualisez son état avant de réessayer.",
+    "Track VOD movies and episodes. Live TV and ambiguous titles are excluded. Positions are available only when TiviMate exposes them.": "Suivre les films et épisodes en VOD. La TV en direct et les titres ambigus sont exclus. Les positions sont disponibles seulement lorsque TiviMate les expose.",
+    "Scrob URL": "URL de Scrob",
+    "Scrob API key (leave empty to keep)": "Clé API Scrob (laisser vide pour la conserver)",
+    "Progress interval (minutes)": "Intervalle de progression (minutes)",
+    "Install TiviMate observer": "Installer l’observateur TiviMate",
+    "Enable TiviMate observation": "Activer l’observation TiviMate",
+    "Save and enable Scrob sync": "Enregistrer et activer la synchronisation Scrob",
+    "Disable Scrob sync": "Désactiver la synchronisation Scrob",
+    "Disable TiviMate observation": "Désactiver l’observation TiviMate",
+    "TiviMate settings unavailable": "Paramètres TiviMate indisponibles",
+    "Waiting for confirmed VOD playback": "En attente d’une lecture VOD confirmée",
+    "Tracking confirmed VOD; progress uses visible positions only": "Suivi VOD confirmé ; progression fondée sur les positions visibles",
+    "Delivery uncertain; automatic sending suspended": "Envoi incertain ; synchronisation automatique suspendue",
+    "Observation or Scrob unavailable": "Observation ou Scrob indisponible",
+    "Observer unavailable": "Observateur indisponible",
+    "Ambiguous or unidentified title": "Titre ambigu ou non identifié",
+    "TiviMate operation failed. Check the observer, Scrob URL and API key.": "Opération TiviMate impossible. Vérifiez l’observateur, l’URL Scrob et la clé API."
 }

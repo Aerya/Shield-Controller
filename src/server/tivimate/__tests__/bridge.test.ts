@@ -1,0 +1,203 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TivimateBridge } from '../Bridge';
+import { emptyParser, type Observation, observe } from '../parser';
+import { identify, scrobUrl } from '../Scrob';
+
+const now = Date.now();
+const episode = 'E1. Example Show (MULTI) FHD - S02E01 - Episode name';
+const playerTitle = episode.replace(/^E1\. /, '');
+function row(texts: string[], extra: Partial<Observation> = {}): Observation {
+    return {
+        seq: 1,
+        time_ms: now,
+        kind: 'TYPE_WINDOW_CONTENT_CHANGED',
+        tivimate_foreground: true,
+        music_active_global: true,
+        nodes: texts.map((text) => ({ text })),
+        ...extra,
+    };
+}
+function state(section = 'Séries', title = episode) {
+    const s = emptyParser();
+    observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: [section] }));
+    observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: [title] }));
+    return s;
+}
+const frame = () => row([playerTitle, '1920x1080', '23 FPS', '01:13', '/', '1:16:07']);
+afterEach(() => vi.unstubAllGlobals());
+describe('TiviMate observation safety', () => {
+    it('requires a series selection AND a matching real player', () => {
+        expect(observe(state(), frame())).toMatchObject({
+            title: 'Example Show',
+            type: 'episode',
+            season: 2,
+            episode: 1,
+            position: 73,
+            duration: 4567,
+        });
+        expect(observe(emptyParser(), frame())).toBeNull();
+        expect(observe(state(), row([episode, '01:13', '/', '1:16:07']))).toBeNull();
+    });
+    it('never classifies a TV episode or film as VOD', () => {
+        expect(observe(state('TV'), frame())).toBeNull();
+        const s = state();
+        observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: ['TV'] }));
+        expect(observe(s, frame())).toBeNull();
+    });
+    it('ignores focus, merely browsed titles and mismatched playback', () => {
+        const s = state('Séries', 'Another Show S02E01');
+        expect(observe(s, frame())).toBeNull();
+        expect(observe(emptyParser(), row([], { kind: 'TYPE_VIEW_FOCUSED', event_text: [episode] }))).toBeNull();
+    });
+    it('does not turn heartbeats, hidden controls or wall time into progress', () => {
+        const s = state();
+        observe(s, frame());
+        expect(observe(s, { ...frame(), kind: 'heartbeat' })).toBeNull();
+        expect(observe(s, { seq: 3, time_ms: now + 1800000, kind: 'heartbeat', same_snapshot: true })).toBeNull();
+    });
+    it('drops the context after leaving TiviMate and rejects invalid time fields', () => {
+        const s = state();
+        observe(s, row([], { tivimate_foreground: false }));
+        expect(observe(s, frame())).toBeNull();
+        expect(observe(state(), row([playerTitle, '1920x1080', '99:99', '/', '1:16:07']))).toBeNull();
+    });
+    it('recognises movie VOD separately', () => {
+        expect(
+            observe(
+                state('Films', 'Example Movie FHD'),
+                row(['Example Movie FHD', '1920x1080', '00:10', '/', '2:00:00']),
+            ),
+        ).toMatchObject({ type: 'movie', title: 'Example Movie', position: 10 });
+        expect(observe(state('Films'), frame())).toBeNull();
+    });
+});
+describe('Scrob identification and transport', () => {
+    it('rejects credentials and query strings in URLs', () => {
+        for (const url of ['ftp://example.org', 'https://key@example.org', 'https://example.org?key=x'])
+            expect(() => scrobUrl(url)).toThrow();
+    });
+    it('rejects fuzzy matches and remakes rather than picking the first result', async () => {
+        const reading = observe(state(), frame())!;
+        for (const results of [
+            [{ type: 'series', title: 'Example Show Extra', tmdb_id: 1 }],
+            [
+                { type: 'series', title: 'Example Show', tmdb_id: 1 },
+                { type: 'series', title: 'Example Show', tmdb_id: 2 },
+            ],
+        ]) {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn().mockResolvedValue(new Response(JSON.stringify({ results, total_pages: 1 }))),
+            );
+            await expect(identify({ url: 'https://scrob.example', apiKey: 'secret' }, reading)).rejects.toThrow(
+                'Ambiguous',
+            );
+        }
+    });
+    it('sends the episode ID and series external ID, never the show TMDB ID as episode', async () => {
+        const fetcher = vi
+            .fn()
+            .mockResolvedValueOnce(
+                new Response(JSON.stringify({ results: [{ type: 'series', title: 'Example Show', tmdb_id: 10 }] })),
+            )
+            .mockResolvedValueOnce(new Response(JSON.stringify({ title: 'Example Show', tvdb_id: 20 })))
+            .mockResolvedValueOnce(
+                new Response(JSON.stringify({ title: 'Episode', tmdb_id: 30, season_number: 2, episode_number: 1 })),
+            );
+        vi.stubGlobal('fetch', fetcher);
+        expect(
+            await identify({ url: 'https://scrob.example', apiKey: 'secret' }, observe(state(), frame())!),
+        ).toMatchObject({ uniqueid: { tmdb: '30', tvdb: '20' }, season: 2, episode: 1 });
+        expect(fetcher.mock.calls[0]![1]).toMatchObject({ redirect: 'error', headers: { 'X-Api-Key': 'secret' } });
+    });
+    it('persists ambiguous writes and never retries them automatically', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-test-'));
+        try {
+            const bridge = new TivimateBridge({ shell: vi.fn(), installApk: vi.fn() }, root);
+            const r = bridge.read('test-device');
+            Object.assign(r, { enabled: true, url: 'https://scrob.example', apiKey: 'secret' });
+            vi.stubGlobal(
+                'fetch',
+                vi
+                    .fn()
+                    .mockResolvedValueOnce(
+                        new Response(
+                            JSON.stringify({ results: [{ type: 'movie', title: 'Example Movie', tmdb_id: 1 }] }),
+                        ),
+                    )
+                    .mockRejectedValueOnce(new Error('Timeout after server may have committed')),
+            );
+            await expect(
+                bridge.accept(r, { title: 'Example Movie', type: 'movie', position: 10, duration: 600, at: now }),
+            ).rejects.toThrow();
+            expect(bridge.read('test-device').pending).toBe(true);
+            expect(bridge.status('test-device')).not.toHaveProperty('apiKey');
+            await bridge.poll('test-device');
+            expect(fetch).toHaveBeenCalledTimes(2);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+});
+
+describe('progress cadence and pauses', () => {
+    it('sends start then real progress, throttles updates and sends a confirmed pause immediately', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-cadence-'));
+        try {
+            const bridge = new TivimateBridge({ shell: vi.fn(), installApk: vi.fn() }, root);
+            const r = bridge.read('test-device');
+            Object.assign(r, { enabled: true, url: 'https://scrob.example', apiKey: 'secret' });
+            const sent: any[] = [];
+            vi.stubGlobal(
+                'fetch',
+                vi.fn(async (_url: string, init: any) => {
+                    if (init.method === 'GET')
+                        return new Response(
+                            JSON.stringify({ results: [{ type: 'movie', title: 'Example Movie', tmdb_id: 1 }] }),
+                        );
+                    sent.push(JSON.parse(init.body));
+                    return new Response(JSON.stringify({ status: 'ok' }));
+                }),
+            );
+            const reading = {
+                title: 'Example Movie',
+                type: 'movie' as const,
+                position: 100,
+                duration: 600,
+                at: Date.now(),
+                paused: false,
+            };
+            await bridge.accept(r, reading);
+            await bridge.accept(r, { ...reading, position: 110, at: reading.at + 10000 });
+            expect(sent.map((s) => s.event)).toEqual(['playback_started', 'playback_seeked']);
+            await bridge.accept(r, { ...reading, position: 111, paused: true, at: reading.at + 11000 });
+            expect(sent.at(-1)).toMatchObject({ event: 'playback_paused', position_seconds: 111 });
+            expect(sent.every((s) => s.source === 'tivimate' && !s.item.id && !s.ended)).toBe(true);
+            expect(new Set(sent.map((s) => s.session_id)).size).toBe(1);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+    it('never sends a paused screen as a fresh start', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-pause-'));
+        try {
+            const bridge = new TivimateBridge({ shell: vi.fn(), installApk: vi.fn() }, root);
+            const fetcher = vi.fn();
+            vi.stubGlobal('fetch', fetcher);
+            await bridge.accept(bridge.read('test'), {
+                title: 'Example Movie',
+                type: 'movie',
+                position: 100,
+                duration: 600,
+                at: Date.now(),
+                paused: true,
+            });
+            expect(fetcher).not.toHaveBeenCalled();
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+});

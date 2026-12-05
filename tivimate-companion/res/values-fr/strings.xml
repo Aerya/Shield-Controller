@@ -1,0 +1,1 @@
+<resources><string name="description">Observe les informations de lecture accessibles de TiviMate pour Shield Controller. Aucun contrôle du lecteur ni accès réseau. Journal local privé, export réservé à ADB. Désactiver ce service pour arrêter l’observation.</string></resources>

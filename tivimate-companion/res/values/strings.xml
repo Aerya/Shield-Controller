@@ -1,0 +1,1 @@
+<resources><string name="description">Observes accessible TiviMate playback information for Shield Controller. No player controls or network access. Private local log; export restricted to authorized ADB. Disable this service to stop observation.</string></resources>
