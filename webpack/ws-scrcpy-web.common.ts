@@ -164,7 +164,10 @@ export const frontend = () => {
 };
 
 const back: webpack.Configuration = {
-    entry: path.join(PROJECT_ROOT, './src/server/index.ts'),
+    entry: {
+        index: path.join(PROJECT_ROOT, './src/server/index.ts'),
+        'tivimate-worker': path.join(PROJECT_ROOT, './src/server/tivimate/worker.ts'),
+    },
     externals: [/^[a-z@]/],
     externalsType: 'commonjs',
     plugins: [new GenerateDistPackageJsonPlugin(), buildConfigDefinePlugin],
@@ -174,7 +177,7 @@ const back: webpack.Configuration = {
         __dirname: false,
     },
     output: {
-        filename: 'index.js',
+        filename: '[name].js',
         path: SERVER_DIST_PATH,
     },
     target: 'node',

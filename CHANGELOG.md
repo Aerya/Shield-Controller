@@ -1,5 +1,9 @@
 # Shield Controller changelog
 
+## 2026-12-05
+
+- Add optional, per-device TiviMate VOD tracking to a user-configured Scrob instance, with a passive Android observer, exact identity checks and observed positions only. Live TV and ambiguous media are excluded. Playback metadata leaves the server only after enabling this integration; see PRIVACY.md. Experimental: hidden positions and unobserved endings cannot be inferred.
+
 ### TLS security — October 2026
 
 Update image trust stores and TLS components following the eMudhra incident. Checks cover the compromised chains, including both No CT cases, and a valid HTTPS connection. Running images remain unchanged: schedule their replacement after validation.

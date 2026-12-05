@@ -17,6 +17,7 @@ import { ServerShutdownApi } from './api/ServerShutdownApi';
 import { ServiceApi } from './api/ServiceApi';
 import { SettingsApi } from './api/SettingsApi';
 import { SettingsBatchApi } from './api/SettingsBatchApi';
+import { TivimateApi } from './api/TivimateApi';
 import { TlsApi } from './api/TlsApi';
 import { UpdatesApi } from './api/UpdatesApi';
 import { UsersApi } from './api/UsersApi';
@@ -124,6 +125,7 @@ if (__ssArgs) {
 
     HttpServer.addApiHandler(new AuthApi());
     HttpServer.addApiHandler(new UsersApi());
+    HttpServer.addApiHandler(new TivimateApi());
 
     // getDependencyManager(), not `new DependencyManager(...)` directly: mkcert's
     // on-demand first-use install (M2) calls the same singleton from

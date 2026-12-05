@@ -1,14 +1,14 @@
 # Privacy Policy
 
-**Effective: 2026-10-04**
+**Effective: 2026-12-05**
 
 ## TL;DR
 
-We don't collect anything. The app runs entirely on your machine.
+The project does not collect telemetry. The app runs on your machine. If you enable TiviMate → Scrob, playback metadata is sent to the Scrob instance you choose.
 
 ## What stays local
 
-Everything you do with ws-scrcpy-web stays on your computer:
+The following data stays local; the optional Scrob integration is described separately below:
 
 - **ADB connections** to Android devices -- USB or your local network only.
 - **scrcpy stream data** (video, audio, touch/keyboard input) -- bounces between the device, the local server, and your browser. Never leaves the LAN.
@@ -18,7 +18,7 @@ Everything you do with ws-scrcpy-web stays on your computer:
 
 ## What leaves your machine
 
-Three categories of outbound traffic. All are opt-in or operationally necessary, and none of them include your data.
+Outbound traffic is described below. Updates and dependency operations do not include your viewing history. The optional Scrob integration explicitly transmits playback metadata to your chosen destination.
 
 ### 1. Update checks (Velopack)
 
@@ -101,17 +101,25 @@ These are standard HTTPS GETs. The operators see your IP and User-Agent, like an
 
 Release artifacts are currently unsigned, so there is no code-signing revocation check on install. If we adopt a code-signing path in the future, this section will document the OS-level verification behavior (Windows SmartScreen / Linux GPG) and which third-party operator your OS may contact during signature verification.
 
+### 4. Optional TiviMate → Scrob synchronization
+
+Disabled by default, configured per device by an operator. The Android companion observes accessible TiviMate texts and keeps a bounded private local journal (approximately two 4 MiB files). Subtitle and sensitive-input nodes are excluded. It has no network permission; export is restricted to the authorized ADB shell/root. Disabling observation stops collection; uninstalling the companion deletes its Android data.
+
+When enabled, the server sends title searches, canonical media identifiers, season/episode numbers, playback events, observed positions and a random playback-session identifier to the configured Scrob instance. The API key is sent in an HTTP header, never in the URL. Prefer HTTPS; HTTP does not encrypt this key. Scrob may forward events to integrations enabled on that account. The selected Scrob operator and those services govern their own retention and privacy.
+
+The server stores the destination, API key and playback state under `DATA_ROOT/tivimate`. POSIX directory/file modes restrict access to the service account; the key is never returned by the configuration API. Treat these files and Android logs as private. Disable synchronization and observation separately from the device panel. No IPTV stream or provider credential is requested by this integration. See [setup and limitations](docs/integrations/tivimate-scrob.md).
+
 ## What we don't do
 
 - **No telemetry.** We don't ping a metrics endpoint on startup, on feature use, or on shutdown.
 - **No analytics.** We don't send page views, click events, or session times anywhere.
 - **No crash reporting.** We don't ship Sentry, Bugsnag, or anything similar. If we add this in the future, the change will be flagged in `CHANGELOG.md` and this file will be updated.
-- **No project-operated account.** There is no ws-scrcpy-web cloud account and no sync — the app is local-only. It has an optional login for the app's own UI, which authenticates against accounts stored on your machine; no credentials ever leave it.
+- **No project-operated account.** There is no ws-scrcpy-web cloud account. Optional viewing synchronization goes only to the Scrob instance you configure. It has an optional login for the app's own UI, which authenticates against accounts stored on your machine; no credentials ever leave it.
 - **No tracking cookies.** UI preferences persist server-side in the local SQLite store (see below); the browser keeps only a one-time migration marker in `localStorage`. The app does set two first-party, `HttpOnly`, same-site cookies that never leave your machine — see [Web UI storage](#web-ui-storage).
 
 ## Third-party operators
 
-When traffic does leave your machine, it goes to one of these well-known operators. Their privacy policies cover what they do with the IP/User-Agent metadata they receive:
+Operational traffic goes to the operators below. The optional Scrob destination is chosen by you and may be self-hosted. Their privacy policies cover what they do with the IP/User-Agent metadata they receive:
 
 | Operator | Role | Privacy policy |
 |---|---|---|

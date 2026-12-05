@@ -213,9 +213,19 @@ for (const width of [1100, 390]) {
 for (const width of [1100, 390]) {
     test(`TV maintenance previews, selects and confirms changes at ${width}px`, async ({ page }) => {
         const { transformSync } = await import('@swc/core');
-        const source = readFileSync('src/app/googDevice/client/MaintenancePanel.ts', 'utf8')
-            .replace("import { t } from '../../client/Language';", 'const t = (value: string): string => value;')
-            .replace('export class MaintenancePanel', 'class MaintenancePanel');
+        const tivimate = readFileSync('src/app/googDevice/client/TivimatePanel.ts', 'utf8')
+            .replace("import { t } from '../../client/Language';", '')
+            .replace('export function tivimatePanel', 'function tivimatePanel');
+        const source =
+            `const t = (value: string): string => value;
+             const tivimatePanel = (() => { ${tivimate}; return tivimatePanel; })();` +
+            readFileSync('src/app/googDevice/client/MaintenancePanel.ts', 'utf8')
+                .replace("import { t } from '../../client/Language';", '')
+                .replace("import { tivimatePanel } from './TivimatePanel';", '')
+                .replace('export class MaintenancePanel', 'class MaintenancePanel');
+        await page.route('http://shield.test/api/tivimate?serial=tv', (route) =>
+            route.fulfill({ json: { url: '', intervalMinutes: 30, enabled: false, status: 'Disabled' } }),
+        );
         const code = transformSync(source, { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' } }).code;
         const actions: Record<string, unknown>[] = [];
         const launcher = 'com.home.app/com.home.app.MainActivity';
@@ -316,11 +326,12 @@ for (const width of [1100, 390]) {
         await page.addStyleTag({ content: readFileSync('src/style/device-manager.css', 'utf8') });
         await page.addScriptTag({ content: `${code}\nnew MaintenancePanel(document.getElementById('panel'), 'tv');` });
         await expect(page.getByRole('heading', { name: 'TV maintenance', exact: true })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'TiviMate → Scrob', exact: true })).toBeVisible();
         expect(actions).toEqual([]);
         await page.getByRole('button', { name: 'Check my configuration' }).click();
         await expect(page.getByText('Skipped: com.android.bluetooth')).toBeVisible();
         await page.getByRole('button', { name: 'Restore selected differences' }).click();
-        await expect(page.getByRole('status')).toContainText('Select differences');
+        await expect(page.locator('#panel > [role="status"]')).toContainText('Select differences');
         expect(actions.map((a) => a.action)).toEqual(['check']);
         await page.getByLabel('setting hdmi_cec:', { exact: false }).check();
         page.once('dialog', (dialog) => dialog.accept());
@@ -370,9 +381,19 @@ for (const width of [1100, 390]) {
 for (const width of [1100, 390]) {
     test(`launcher recovery and remote mapping at ${width}px`, async ({ page }) => {
         const { transformSync } = await import('@swc/core');
-        const source = readFileSync('src/app/googDevice/client/MaintenancePanel.ts', 'utf8')
-            .replace("import { t } from '../../client/Language';", 'const t = (value: string): string => value;')
-            .replace('export class MaintenancePanel', 'class MaintenancePanel');
+        const tivimate = readFileSync('src/app/googDevice/client/TivimatePanel.ts', 'utf8')
+            .replace("import { t } from '../../client/Language';", '')
+            .replace('export function tivimatePanel', 'function tivimatePanel');
+        const source =
+            `const t = (value: string): string => value;
+             const tivimatePanel = (() => { ${tivimate}; return tivimatePanel; })();` +
+            readFileSync('src/app/googDevice/client/MaintenancePanel.ts', 'utf8')
+                .replace("import { t } from '../../client/Language';", '')
+                .replace("import { tivimatePanel } from './TivimatePanel';", '')
+                .replace('export class MaintenancePanel', 'class MaintenancePanel');
+        await page.route('http://shield.test/api/tivimate?serial=tv', (route) =>
+            route.fulfill({ json: { url: '', intervalMinutes: 30, enabled: false, status: 'Disabled' } }),
+        );
         const code = transformSync(source, { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' } }).code;
         const actions: Record<string, unknown>[] = [];
         const target = 'com.alternative.home/com.alternative.home.Main';
