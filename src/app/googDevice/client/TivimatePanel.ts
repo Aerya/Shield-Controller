@@ -39,6 +39,7 @@ export function tivimatePanel(serial: string): HTMLElement {
         panel.append(wrapper);
     }
     const status = el('p');
+    const position = el('p');
     status.setAttribute('role', 'status');
     const request = async (body?: unknown) => {
         const response = await fetch(
@@ -53,6 +54,10 @@ export function tivimatePanel(serial: string): HTMLElement {
         );
         const data = await response.json();
         if (!response.ok) throw new Error(t(data.error));
+        position.textContent =
+            Number.isFinite(data.position) && data.observedAt
+                ? `${t('Last observed position')}: ${Math.floor(data.position / 60)}:${String(data.position % 60).padStart(2, '0')} · ${new Date(data.observedAt).toLocaleString()}`
+                : t('No observed position yet');
         url.value = data.url;
         interval.value = String(data.intervalMinutes);
         key.value = '';
@@ -96,7 +101,7 @@ export function tivimatePanel(serial: string): HTMLElement {
     button('Disable Scrob sync', () => request({ action: 'configure', enabled: false }));
     button('Disable TiviMate observation', () => request({ action: 'observe', enabled: false }));
     button('Refresh', () => request());
-    panel.append(status);
+    panel.append(status, position);
     void request().catch(() => {
         status.textContent = t('TiviMate settings unavailable');
     });

@@ -990,5 +990,7 @@
     "Observation or Scrob unavailable": "Observation ou Scrob indisponible",
     "Observer unavailable": "Observateur indisponible",
     "Ambiguous or unidentified title": "Titre ambigu ou non identifié",
-    "TiviMate operation failed. Check the observer, Scrob URL and API key.": "Opération TiviMate impossible. Vérifiez l’observateur, l’URL Scrob et la clé API."
+    "TiviMate operation failed. Check the observer, Scrob URL and API key.": "Opération TiviMate impossible. Vérifiez l’observateur, l’URL Scrob et la clé API.",
+    "Last observed position": "Dernière position observée",
+    "No observed position yet": "Aucune position observée pour le moment"
 }

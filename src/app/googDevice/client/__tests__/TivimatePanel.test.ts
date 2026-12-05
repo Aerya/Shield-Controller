@@ -17,6 +17,8 @@ describe('TiviMate setup', () => {
                         hasKey: true,
                         intervalMinutes: 30,
                         status: 'Disabled',
+                        position: 115,
+                        observedAt: 1796400000000,
                     }),
                 ),
         );
@@ -38,5 +40,6 @@ describe('TiviMate setup', () => {
         });
         await vi.waitFor(() => expect(secret.value).toBe(''));
         expect(panel.textContent).not.toContain('private-test-key');
+        expect(panel.textContent).toContain('1:55');
     });
 });
