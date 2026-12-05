@@ -201,3 +201,15 @@ describe('progress cadence and pauses', () => {
         }
     });
 });
+
+describe('automatic next episode', () => {
+    it('requires an already confirmed VOD series and an explicit next episode in the player', () => {
+        const s = state();
+        observe(s, frame());
+        const next = row(['Example Show S02E02 - Next', '1920x1080', '00:02', '/', '1:00:00']);
+        expect(observe(s, next)).toMatchObject({ type: 'episode', season: 2, episode: 2 });
+        expect(observe(emptyParser(), next)).toBeNull();
+        observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: ['TV'] }));
+        expect(observe(s, row(['Example Show S02E03 - Next', '1920x1080', '00:02', '/', '1:00:00']))).toBeNull();
+    });
+});

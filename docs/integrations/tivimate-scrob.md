@@ -30,7 +30,7 @@ Scrob peut répercuter ces événements à ses autres intégrations activées. I
 
 - Lorsque TiviMate masque ses commandes, la position peut ne plus être accessible. Le relevé à 30 minutes ne crée alors aucune nouvelle progression. L’activité audio globale ne prouve ni le titre ni la position.
 - Une avance rapide augmente la position ; elle ne prouve pas que toutes les minutes ont été regardées.
-- L’absence de fin observée ne permet pas de marquer automatiquement le contenu vu. Les enchaînements automatiques sans sélection explicite peuvent rester non identifiés.
+- L’absence de fin observée ne permet pas de marquer automatiquement le contenu vu. Un épisode suivant peut être reconnu sans nouveau clic si le lecteur expose explicitement le prochain numéro de la même série VOD déjà confirmée. Les enchaînements sans ces indices restent non identifiés.
 - Une perte de connexion, un écran superposé ou un changement d’application n’est pas interprété comme une fin de lecture. Scrob peut faire expirer sa session courante indépendamment.
 - Les événements de plus de deux minutes servent uniquement à reconstituer le contexte, sans être rejoués comme des lectures actuelles. L’import d’un historique sauvegardé est un projet distinct.
 - Après une réponse d’écriture incertaine (panne réseau, arrêt brutal), l’envoi est suspendu pour éviter un doublon. Vérifier Scrob avant de réinitialiser manuellement `pending` et la session dans le fichier d’état, serveur arrêté. Aucun nouvel essai automatique d’une écriture potentiellement déjà reçue.

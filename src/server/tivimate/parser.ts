@@ -23,9 +23,16 @@ export interface ParserState {
     section: 'movie' | 'episode' | 'tv' | 'unknown';
     selected: string;
     selectedAt: number;
+    lastEpisode?: { title: string; season: number; episode: number } | null;
     nodes: { text: string; description?: string }[];
 }
-export const emptyParser = (): ParserState => ({ section: 'unknown', selected: '', selectedAt: 0, nodes: [] });
+export const emptyParser = (): ParserState => ({
+    section: 'unknown',
+    selected: '',
+    selectedAt: 0,
+    lastEpisode: null,
+    nodes: [],
+});
 export function normalized(title: string): string {
     return title
         .normalize('NFD')
@@ -82,6 +89,7 @@ export function observe(state: ParserState, row: Observation): Reading | null {
         if (section in sections) {
             state.section = sections[section]!;
             state.selected = '';
+            state.lastEpisode = null;
         } else {
             const title = labels.find(
                 (s) =>
@@ -105,7 +113,27 @@ export function observe(state: ParserState, row: Observation): Reading | null {
         return null;
     if (!state.selected || row.time_ms - state.selectedAt > 6 * 3600000) return null;
     const selected = normalized(cleanTitle(state.selected));
-    const title = texts.find((s) => normalized(cleanTitle(s)) === selected);
+    let title = texts.find((s) => normalized(cleanTitle(s)) === selected);
+    // Auto-next needs a previously confirmed VOD series, the same show and an explicit next episode
+    // in the actual player. A bare SxxExx title or a TV programme never establishes this context.
+    if (!title && state.section === 'episode' && state.lastEpisode) {
+        const previous = state.lastEpisode;
+        const candidates = texts.filter((text) => {
+            const cleaned = cleanTitle(text);
+            const ep = /\bS(\d{1,3})\s*E(\d{1,3})\b/i.exec(cleaned);
+            return (
+                ep &&
+                normalized(cleaned.slice(0, ep.index)) === normalized(previous.title) &&
+                ((Number(ep[1]) === previous.season && Number(ep[2]) === previous.episode + 1) ||
+                    (Number(ep[1]) === previous.season + 1 && Number(ep[2]) === 1))
+            );
+        });
+        if (candidates.length === 1) {
+            title = candidates[0]!;
+            state.selected = title;
+            state.selectedAt = row.time_ms;
+        }
+    }
     if (!title) return null;
     // Heartbeats with a hidden/unchanged screen are not new position measurements.
     if (!row.nodes || row.kind === 'heartbeat') return null;
@@ -113,6 +141,11 @@ export function observe(state: ParserState, row: Observation): Reading | null {
     const ep = /\b(?:S(\d{1,3})\s*E(\d{1,3})|(\d{1,3})x(\d{1,3}))\b/i.exec(clean);
     if (state.section === 'episode') {
         if (!ep) return null;
+        state.lastEpisode = {
+            title: clean.slice(0, ep.index).replace(/[\s-]+$/, ''),
+            season: Number(ep[1] ?? ep[3]),
+            episode: Number(ep[2] ?? ep[4]),
+        };
         return {
             title: clean.slice(0, ep.index).replace(/[\s-]+$/, ''),
             type: 'episode',
