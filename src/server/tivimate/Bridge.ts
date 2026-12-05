@@ -221,6 +221,11 @@ export class TivimateBridge {
                         r.session = null;
                     }
                     if (reading) await this.accept(r, reading);
+                    else if (r.parser.background) r.status = 'TiviMate in background; waiting for visible playback';
+                    else if (r.parser.section === 'unknown') r.status = 'Waiting for confirmed VOD context';
+                    else if (r.parser.section === 'tv') r.status = 'Live TV excluded';
+                    else if (returnedToMenu) r.status = 'VOD menu; waiting for playback';
+                    else r.status = 'Waiting for a fresh visible playback position';
                 }
                 r.cursor = row.seq;
                 this.save(r);

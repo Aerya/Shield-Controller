@@ -58,10 +58,14 @@ describe('TiviMate observation safety', () => {
         expect(observe(s, { ...frame(), kind: 'heartbeat' })).toBeNull();
         expect(observe(s, { seq: 3, time_ms: now + 1800000, kind: 'heartbeat', same_snapshot: true })).toBeNull();
     });
-    it('drops the context after leaving TiviMate and rejects invalid time fields', () => {
+    it('resumes VOD after returning without inventing background progress', () => {
         const s = state();
         observe(s, row([], { tivimate_foreground: false }));
-        expect(observe(s, frame())).toBeNull();
+        const unknownForeground = frame();
+        delete unknownForeground.tivimate_foreground;
+        expect(observe(s, unknownForeground)).toBeNull();
+        expect(observe(s, { ...frame(), kind: 'heartbeat' })).toBeNull();
+        expect(observe(s, frame())).toMatchObject({ episode: 1, position: 73 });
         expect(observe(state(), row([playerTitle, '1920x1080', '99:99', '/', '1:16:07']))).toBeNull();
     });
     it('recognises movie VOD separately', () => {
@@ -211,5 +215,69 @@ describe('automatic next episode', () => {
         expect(observe(emptyParser(), next)).toBeNull();
         observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: ['TV'] }));
         expect(observe(s, row(['Example Show S02E03 - Next', '1920x1080', '00:02', '/', '1:00:00']))).toBeNull();
+    });
+});
+
+describe('return from background', () => {
+    it('follows a newly selected episode and its successor without clicking Series again', () => {
+        const s = state();
+        observe(s, frame());
+        observe(s, row([], { kind: 'heartbeat', tivimate_foreground: false }));
+        const selected = 'E6. Example Show S02E06 - Sixth';
+        observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: [selected] }));
+        expect(observe(s, row([selected.slice(4), '1920x1080', '00:14', '/', '1:00:00']))).toMatchObject({
+            episode: 6,
+            position: 14,
+        });
+        expect(observe(s, row(['Example Show S02E07 - Seventh', '1920x1080', '00:03', '/', '1:00:00']))).toMatchObject({
+            episode: 7,
+            position: 3,
+        });
+    });
+    it('still rejects TV, mismatches, expired context and observer resets on return', () => {
+        for (const kind of ['connected', 'read_error', 'expired']) {
+            const s = state();
+            observe(s, frame());
+            observe(s, row([], { kind }));
+            expect(observe(s, frame())).toBeNull();
+        }
+        const s = state();
+        observe(s, frame());
+        observe(s, row([], { tivimate_foreground: false }));
+        expect(observe(s, row(['Other Show S02E01', '1920x1080', '00:14', '/', '1:00:00']))).toBeNull();
+        expect(observe(s, { ...frame(), time_ms: now + 7 * 3600000 })).toBeNull();
+        observe(s, row([], { kind: 'TYPE_VIEW_CLICKED', event_text: ['TV'] }));
+        expect(observe(s, frame())).toBeNull();
+    });
+    it('reports background and missing context honestly without sending stale positions', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-background-'));
+        try {
+            let rows = [row([], { seq: 1, kind: 'heartbeat', tivimate_foreground: false })];
+            const shell = vi.fn(async (_serial, command) =>
+                command === 'am get-current-user'
+                    ? '0'
+                    : 'payload=' +
+                      Buffer.from(JSON.stringify({ version: 1, first: 1, last: rows.at(-1)!.seq, rows })).toString(
+                          'base64',
+                      ),
+            );
+            const bridge = new TivimateBridge({ shell, installApk: vi.fn() }, root);
+            const r = bridge.read('test');
+            Object.assign(r, { enabled: true, parser: state() });
+            bridge.save(r);
+            const fetcher = vi.fn();
+            vi.stubGlobal('fetch', fetcher);
+            await bridge.poll('test');
+            expect(bridge.status('test').status).toBe('TiviMate in background; waiting for visible playback');
+            rows = [row([], { seq: 2, kind: 'heartbeat' })];
+            await bridge.poll('test');
+            expect(bridge.status('test').status).toBe('Waiting for a fresh visible playback position');
+            rows = [row([], { seq: 3, kind: 'connected' })];
+            await bridge.poll('test');
+            expect(bridge.status('test').status).toBe('Waiting for confirmed VOD context');
+            expect(fetcher).not.toHaveBeenCalled();
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
     });
 });

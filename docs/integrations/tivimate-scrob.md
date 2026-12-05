@@ -47,3 +47,9 @@ Désactiver séparément la synchronisation et l’observation depuis le panneau
 `bash scripts/build-tivimate-companion.sh` utilise un JDK et le SDK Android. Définir `ANDROID_HOME` et `TIVIMATE_SIGNING_DIR` (hors dépôt). Les versions par défaut sont plateforme 37.0 / build-tools 36.0.0, modifiables par `ANDROID_PLATFORM` et `ANDROID_BUILD_TOOLS`. Conserver la clé de signature pour les futures mises à jour. Après reconstruction, actualiser `APK_SHA256` dans `Bridge.ts`.
 
 Le build produit aussi `dist/tivimate-worker.js` pour tester le même moteur dans une installation existante : `DATA_ROOT` et `TIVIMATE_ADB_PATH` sont nécessaires. Ce pilote est exclusif au service intégré : ne jamais les exécuter simultanément sur le même état. Il ne configure pas son propre démarrage automatique. Arrêter le pilote avant de déployer le serveur contenant cette fonctionnalité.
+
+### Retour dans TiviMate
+
+Un passage en arrière-plan conserve le contexte VOD déjà observé, sans envoyer de progression. Au retour, le suivi reprend sur une nouvelle observation du lecteur correspondant au titre sélectionné ou à l’épisode suivant confirmé. Une sélection d’épisode dans la rubrique déjà connue reste utilisable sans recliquer sur Séries. La TV explicite, les titres discordants et un contexte âgé de plus de six heures restent exclus. Une réinitialisation de l’observateur ou une lacune du journal exige une nouvelle identification VOD.
+
+Le panneau distingue désormais l’arrière-plan, le contexte VOD manquant et l’attente d’une nouvelle position visible. L’ancienne position affichée conserve sa date ; elle ne représente pas une progression actuelle calculée.
