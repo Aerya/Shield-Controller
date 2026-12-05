@@ -1,5 +1,9 @@
 # Historique de Shield Controller
 
+## 2026-12-05
+
+- Ajoute le suivi VOD TiviMate facultatif par appareil vers une instance Scrob choisie par l’utilisateur : observateur Android passif, identité vérifiée et positions observées uniquement. La TV et les médias ambigus sont exclus. Les métadonnées de lecture sont transmises seulement après activation ; voir PRIVACY.md. Fonction expérimentale : les positions masquées et les fins non observées ne sont pas déduites.
+
 ### Sécurité TLS — octobre 2026
 
 Mise à jour des certificats et des composants TLS des images après l’incident eMudhra. Les contrôles couvrent les chaînes compromises, dont les deux cas « No CT », et une connexion HTTPS valide. Une image déjà en cours d’exécution reste inchangée : son remplacement doit être planifié après validation.
