@@ -1,5 +1,6 @@
 import { t } from '../../client/Language';
 import { OptimizationPanel } from './OptimizationPanel';
+import { tivimatePanel } from './TivimatePanel';
 import { TweaksPanel } from './TweaksPanel';
 import '../../../style/device-manager.css';
 import { Modal } from '../../ui/Modal';
@@ -25,7 +26,7 @@ export class DeviceManagerModal extends Modal {
     declare private status: HTMLElement;
     declare private content: HTMLElement;
 
-    constructor(serial: string, label: string, tab: 'info' | 'apps' | 'optimization' | 'tweaks') {
+    constructor(serial: string, label: string, tab: 'info' | 'apps' | 'optimization' | 'tweaks' | 'tivimate') {
         super({ title: `Shield Controller — ${label}` });
         this.serial = serial;
         this.frameEl.classList.add('device-manager');
@@ -67,7 +68,7 @@ export class DeviceManagerModal extends Modal {
         return data;
     }
 
-    private async load(tab: 'info' | 'apps' | 'optimization' | 'tweaks'): Promise<void> {
+    private async load(tab: 'info' | 'apps' | 'optimization' | 'tweaks' | 'tivimate'): Promise<void> {
         clearTimeout(this.refreshTimer);
         this.pending = true;
         this.status.textContent = 'Loading…';
@@ -76,7 +77,10 @@ export class DeviceManagerModal extends Modal {
             if (tab === 'info') this.renderInfo(await this.request('info'));
             else if (tab === 'optimization') this.optimizationPanel = new OptimizationPanel(this.content, this.serial);
             else if (tab === 'tweaks') this.tweaksPanel = new TweaksPanel(this.content, this.serial);
-            else {
+            else if (tab === 'tivimate') {
+                this.content.classList.add('maintenance-panel');
+                this.content.append(tivimatePanel(this.serial));
+            } else {
                 this.apps = (await this.request('apps')).apps;
                 this.renderApps();
             }
