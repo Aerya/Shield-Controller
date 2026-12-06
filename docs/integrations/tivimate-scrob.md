@@ -53,3 +53,5 @@ Le build produit aussi `dist/tivimate-worker.js` pour tester le même moteur dan
 Un passage en arrière-plan conserve le contexte VOD déjà observé, sans envoyer de progression. Au retour, le suivi reprend sur une nouvelle observation du lecteur correspondant au titre sélectionné ou à l’épisode suivant confirmé. Une sélection d’épisode dans la rubrique déjà connue reste utilisable sans recliquer sur Séries. La TV explicite, les titres discordants et un contexte âgé de plus de six heures restent exclus. Une réinitialisation de l’observateur ou une lacune du journal exige une nouvelle identification VOD.
 
 Le panneau distingue désormais l’arrière-plan, le contexte VOD manquant et l’attente d’une nouvelle position visible. L’ancienne position affichée conserve sa date ; elle ne représente pas une progression actuelle calculée.
+
+Le panneau propose un lien vers [Scrob Arvio](https://github.com/Aerya/scrob-arvio). Affichez ponctuellement la barre de progression dans TiviMate pour rendre la position lisible par le service d’accessibilité. L’intervalle de suivi ne déclenche pas cet affichage et ne reconstitue pas les positions masquées.

@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- Improve TiviMate / Scrob form spacing and URL width, explain when to display playback controls, and link to Scrob Arvio.
+
 - Add a dedicated TiviMate / Scrob button on each connected device card to open VOD tracking and its configuration.
 
 ## 2026-12-05

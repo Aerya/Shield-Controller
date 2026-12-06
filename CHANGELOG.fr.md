@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- Aérer les champs et boutons TiviMate / Scrob, élargir le champ URL, expliquer l’affichage ponctuel de la barre de lecture et ajouter un lien vers Scrob Arvio.
+
 - Ajouter un bouton TiviMate / Scrob directement sur la fiche de chaque appareil connecté pour ouvrir le suivi VOD et sa configuration.
 
 ## 2026-12-05
