@@ -202,4 +202,4 @@ Sans serveur personnalisé, le test s’exécute sur la Shield. Avec une IP DNS 
 
 ### Suivi TiviMate vers Scrob (expérimental)
 
-Le panneau **Maintenance → TiviMate → Scrob** permet de configurer le suivi VOD par appareil : compagnon Android passif, URL et clé API Scrob, intervalle de progression jusqu’à 30 minutes. La TV et les titres ambigus sont exclus. Les positions masquées ne sont pas extrapolées ; la fin d’un visionnage doit être observée. Voir [configuration et limites](docs/integrations/tivimate-scrob.md).
+Le bouton **TiviMate / Scrob** sur la fiche de chaque appareil permet de configurer le suivi VOD par appareil : compagnon Android passif, URL et clé API Scrob, intervalle de progression jusqu’à 30 minutes. La TV et les titres ambigus sont exclus. Les positions masquées ne sont pas extrapolées ; la fin d’un visionnage doit être observée. Voir [configuration et limites](docs/integrations/tivimate-scrob.md).

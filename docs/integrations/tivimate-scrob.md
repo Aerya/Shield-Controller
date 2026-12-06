@@ -4,7 +4,7 @@ Cette intégration expérimentale suit les films et épisodes **VOD** de TiviMat
 
 ## Configuration
 
-Dans la maintenance de l’appareil, ouvrir **TiviMate → Scrob** :
+Sur la fiche de l’appareil connecté, cliquer sur **TiviMate / Scrob**. Le panneau reste aussi accessible depuis **Réglages → Maintenance TV → TiviMate → Scrob** :
 
 1. Installer l’observateur, puis activer l’observation. Android 8 ou plus récent et utilisateur Android principal (0) requis. L’appareil doit déjà être connecté en ADB.
 2. Saisir l’URL de la page d’accueil Scrob (sans `/api/proxy`) et la clé API du compte destinataire. Préférer HTTPS. Une URL HTTP transmet la clé en clair sur le réseau choisi.

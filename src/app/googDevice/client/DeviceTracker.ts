@@ -374,6 +374,7 @@ export class DeviceTracker extends BaseDeviceTracker<GoogDeviceDescriptor, never
                 ['apps', 'applications / APK'],
                 ['optimization', 'Optimization'],
                 ['tweaks', 'Settings and tweaks'],
+                ['tivimate', 'TiviMate / Scrob'],
             ] as const) {
                 const button = document.createElement('button');
                 button.textContent = text;

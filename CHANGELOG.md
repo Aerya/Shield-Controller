@@ -1,5 +1,9 @@
 # Shield Controller changelog
 
+## 2026-12-06
+
+- Add a dedicated TiviMate / Scrob button on each connected device card to open VOD tracking and its configuration.
+
 ## 2026-12-05
 
 - Preserve observed TiviMate VOD context across background/foreground transitions and resume on fresh matching playback evidence. Report background, missing context and unavailable positions instead of a stale tracking status.

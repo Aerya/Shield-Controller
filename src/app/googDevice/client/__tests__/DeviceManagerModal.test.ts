@@ -38,6 +38,24 @@ async function openApps(): Promise<void> {
 }
 
 describe('Shield Controller management panel', () => {
+    it('opens TiviMate configuration directly without loading maintenance or changing the device', async () => {
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                enabled: false,
+                url: '',
+                intervalMinutes: 30,
+                status: 'Disabled',
+            }),
+        });
+        const modal = new DeviceManagerModal('192.0.2.20:5555', 'Demo TV', 'tivimate');
+        await vi.waitFor(() => expect(document.querySelector('input[type=password]')).not.toBeNull());
+        expect(document.body.textContent).toContain('TiviMate → Scrob');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock.mock.calls[0]![0]).toBe('/api/tivimate?serial=192.0.2.20%3A5555');
+        expect(fetchMock.mock.calls[0]![1]).toEqual({});
+        modal.close();
+    });
     it('loads user applications, switches to system/disabled apps and searches', async () => {
         await openApps();
         expect(document.querySelector('.manager-app-list')?.textContent).toContain('org.example.player');

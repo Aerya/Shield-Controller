@@ -1,5 +1,9 @@
 # Historique de Shield Controller
 
+## 2026-12-06
+
+- Ajouter un bouton TiviMate / Scrob directement sur la fiche de chaque appareil connecté pour ouvrir le suivi VOD et sa configuration.
+
 ## 2026-12-05
 
 - Conserver le contexte VOD TiviMate lors d’un passage en arrière-plan et reprendre le suivi sur une nouvelle observation concordante. Afficher l’attente réelle lorsque le contexte ou la position manque.
