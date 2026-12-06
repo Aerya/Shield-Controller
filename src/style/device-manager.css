@@ -237,3 +237,42 @@ dialog.modal .modal-frame.device-manager {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.tivimate-panel .tivimate-fields {
+    display: grid;
+    gap: 16px;
+    max-width: 48rem;
+    margin: 20px 0;
+}
+.tivimate-panel .tivimate-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+}
+.tivimate-panel .tivimate-fields input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.tivimate-panel .tivimate-fields input[type="number"] {
+    width: 8rem;
+    max-width: 100%;
+}
+.tivimate-panel .tivimate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+.tivimate-panel .tivimate-actions button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+.tivimate-panel > a {
+    color: var(--accent-color, #69baff);
+    text-underline-offset: 3px;
+}

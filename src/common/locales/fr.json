@@ -997,5 +997,8 @@
     "Waiting for confirmed VOD context": "En attente d’un contexte VOD confirmé",
     "Live TV excluded": "TV en direct exclue",
     "VOD menu; waiting for playback": "Menu VOD ; en attente de lecture",
-    "Waiting for a fresh visible playback position": "En attente d’une nouvelle position de lecture visible"
+    "Waiting for a fresh visible playback position": "En attente d’une nouvelle position de lecture visible",
+    "Track VOD movies and episodes. Live TV and ambiguous titles are excluded.": "Suivre les films et épisodes en VOD. La TV en direct et les titres ambigus sont exclus.",
+    "The Android TV accessibility service reads playback information exposed by TiviMate. Display the playback progress bar from time to time so the observer can read the current position. When the bar is hidden, progress may be unavailable; the tracking interval does not reveal the bar or estimate your position.": "Le service d’accessibilité d’Android TV relève les informations de lecture exposées par TiviMate. Affichez de temps en temps la barre de progression de lecture pour que l’observateur puisse lire la position actuelle. Lorsque la barre est masquée, la progression peut être indisponible : l’intervalle de suivi n’affiche pas la barre et n’estime pas votre position.",
+    "Progress tracking interval (minutes)": "Intervalle de suivi de progression (minutes)"
 }

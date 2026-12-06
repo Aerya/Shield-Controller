@@ -517,3 +517,65 @@ for (const width of [1100, 390]) {
         expect(bindings).toEqual([]);
     });
 }
+
+for (const width of [1100, 390]) {
+    test(`TiviMate fields and actions remain spaced and readable at ${width}px`, async ({ page }) => {
+        const { transformSync } = await import('@swc/core');
+        const translations = JSON.parse(readFileSync('src/common/locales/fr.json', 'utf8'));
+        const source = readFileSync('src/app/googDevice/client/TivimatePanel.ts', 'utf8')
+            .replace(
+                "import { t } from '../../client/Language';",
+                `const translations = ${JSON.stringify(translations)}; const t = (value: string): string => translations[value] || value;`,
+            )
+            .replace('export function tivimatePanel', 'function tivimatePanel');
+        const code = transformSync(source, { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' } }).code;
+        await page.route('http://shield.test/api/tivimate?serial=tv', (route) =>
+            route.fulfill({
+                json: {
+                    url: 'https://scrob.example.org',
+                    enabled: false,
+                    intervalMinutes: 30,
+                    status: 'Disabled',
+                },
+            }),
+        );
+        await page.route('http://shield.test/', (route) =>
+            route.fulfill({
+                contentType: 'text/html',
+                body: '<html><body style="margin:16px;background:#282828;color:#ddd;font:14px monospace"><div class="device-manager maintenance-panel" id="panel"></div></body></html>',
+            }),
+        );
+        await page.setViewportSize({ width, height: 1100 });
+        await page.goto('http://shield.test/');
+        await page.addStyleTag({ content: readFileSync('src/style/device-manager.css', 'utf8') });
+        await page.addScriptTag({ content: `${code}\ndocument.getElementById('panel').append(tivimatePanel('tv'));` });
+        await expect(page.getByLabel('URL de Scrob')).toHaveValue('https://scrob.example.org');
+        await expect(page.getByLabel('Intervalle de suivi de progression (minutes)')).toBeVisible();
+        await expect(page.getByText(/Affichez de temps en temps la barre/)).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Scrob Arvio' })).toHaveAttribute(
+            'href',
+            'https://github.com/Aerya/scrob-arvio',
+        );
+        const geometry = await page.evaluate(() => {
+            const fields = [...document.querySelectorAll('.tivimate-fields label')].map((label) => {
+                const text = label.querySelector('span')!.getBoundingClientRect();
+                const input = label.querySelector('input')!.getBoundingClientRect();
+                return { gap: input.top - text.bottom, width: input.width };
+            });
+            const buttons = [...document.querySelectorAll('.tivimate-actions button')].map((button) => {
+                const r = button.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+            });
+            return { fields, buttons, overflow: document.documentElement.scrollWidth > innerWidth };
+        });
+        expect(geometry.overflow).toBe(false);
+        for (const field of geometry.fields) expect(field.gap).toBeGreaterThanOrEqual(8);
+        expect(geometry.fields[0]!.width).toBeGreaterThan(width === 1100 ? 600 : 280);
+        for (let i = 1; i < geometry.buttons.length; i++) {
+            const previous = geometry.buttons[i - 1]!;
+            const current = geometry.buttons[i]!;
+            expect(current.left - previous.right >= 9 || current.top - previous.bottom >= 9).toBe(true);
+        }
+        await page.screenshot({ path: `/tmp/tivimate-panel-${width}.png`, fullPage: true });
+    });
+}

@@ -8,16 +8,27 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLEleme
 /** Operator-only API; secrets are write-only and never returned to the browser. */
 export function tivimatePanel(serial: string): HTMLElement {
     const panel = el('section');
-    panel.className = 'optimization-section';
+    panel.className = 'optimization-section tivimate-panel';
     panel.append(
         el('h4', 'TiviMate → Scrob'),
+        el('p', t('Track VOD movies and episodes. Live TV and ambiguous titles are excluded.')),
+    );
+    panel.append(
         el(
             'p',
             t(
-                'Track VOD movies and episodes. Live TV and ambiguous titles are excluded. Positions are available only when TiviMate exposes them.',
+                'The Android TV accessibility service reads playback information exposed by TiviMate. Display the playback progress bar from time to time so the observer can read the current position. When the bar is hidden, progress may be unavailable; the tracking interval does not reveal the bar or estimate your position.',
             ),
         ),
     );
+    const project = el('a', 'Scrob Arvio');
+    project.href = 'https://github.com/Aerya/scrob-arvio';
+    project.target = '_blank';
+    project.rel = 'noopener noreferrer';
+    panel.append(project);
+    const fields = el('div');
+    fields.className = 'tivimate-fields';
+    panel.append(fields);
     const url = el('input');
     url.type = 'url';
     url.placeholder = 'https://scrob.example.org';
@@ -32,11 +43,11 @@ export function tivimatePanel(serial: string): HTMLElement {
     for (const [label, input] of [
         [t('Scrob URL'), url],
         [t('Scrob API key (leave empty to keep)'), key],
-        [t('Progress interval (minutes)'), interval],
+        [t('Progress tracking interval (minutes)'), interval],
     ] as const) {
-        const wrapper = el('label', label);
-        wrapper.append(input);
-        panel.append(wrapper);
+        const wrapper = el('label');
+        wrapper.append(el('span', label), input);
+        fields.append(wrapper);
     }
     const status = el('p');
     const position = el('p');
@@ -63,6 +74,9 @@ export function tivimatePanel(serial: string): HTMLElement {
         key.value = '';
         status.textContent = `${data.enabled ? t('Enabled') : t('Disabled')} · ${t(data.status)}${data.title ? ` · ${data.title}` : ''}${data.lastSent ? ` · ${new Date(data.lastSent).toLocaleString()}` : ''}`;
     };
+    const actions = el('div');
+    actions.className = 'tivimate-actions';
+    panel.append(actions);
     let busy = false;
     const button = (text: string, action: () => Promise<void>) => {
         const b = el('button', t(text));
@@ -85,7 +99,7 @@ export function tivimatePanel(serial: string): HTMLElement {
                 });
             }
         };
-        panel.append(b);
+        actions.append(b);
     };
     button('Install TiviMate observer', () => request({ action: 'install' }));
     button('Enable TiviMate observation', () => request({ action: 'observe', enabled: true }));
