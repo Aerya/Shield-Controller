@@ -52,18 +52,18 @@
   },
   "dependencies": {
     "@sigstore/bundle": "^5.0.1",
-    "@sigstore/tuf": "^5.0.1",
+    "@sigstore/tuf": "^5.0.2",
     "@sigstore/verify": "^4.1.4",
     "openpgp": "6.3.3",
     "velopack": "^1.2.161",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "optionalDependencies": {
     "node-pty": "^1.1.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@playwright/test": "^1.65.1",
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
     "@swc/core": "^1.16.22",
     "@types/node": "^24.19.4",
     "@types/ws": "^8",
