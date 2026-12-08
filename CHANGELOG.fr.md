@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+- Fiabiliser le suivi TiviMate au premier plan : relevés textuels chaque seconde et sur événements, reprise après erreur ponctuelle, reconnaissance de la rubrique sélectionnée et lecture incrémentale des journaux bornés. Mettre à jour le compagnon Android pour activer ces relevés ; aucune image ou vidéo enregistrée.
 - Aérer les champs et boutons TiviMate / Scrob, élargir le champ URL, expliquer l’affichage ponctuel de la barre de lecture et ajouter un lien vers Scrob Arvio.
 
 - Ajouter un bouton TiviMate / Scrob directement sur la fiche de chaque appareil connecté pour ouvrir le suivi VOD et sa configuration.

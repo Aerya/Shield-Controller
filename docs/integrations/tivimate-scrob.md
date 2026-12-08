@@ -16,9 +16,11 @@ Chaque appareil a sa propre configuration Scrob. Les routes de configuration son
 
 ## Ce qui est envoyé
 
-Le compagnon reçoit les événements d’accessibilité de TiviMate et écrit un journal local borné (environ deux fois 4 Mio). Il n’a aucune permission réseau et n’injecte aucune touche. Son export est réservé à l’utilisateur ADB shell/root ; il n’est pas débogable. Les sous-titres, champs éditables et écrans sensibles sont exclus.
+Le compagnon ne stocke aucune capture d'écran, aucune vidéo et aucune base d'images. Il reçoit les événements d’accessibilité de TiviMate et écrit un journal local borné (environ deux fois 4 Mio). Il n’a aucune permission réseau et n’injecte aucune touche. Son export est réservé à l’utilisateur ADB shell/root ; il n’est pas débogable. Les sous-titres, champs éditables et écrans sensibles sont exclus.
 
-Le serveur relève les événements toutes les 15 secondes. Il exige une navigation VOD, une sélection et un titre concordant dans le lecteur avec une position/durée et des métriques vidéo. Les titres simplement parcourus, la TV en direct, les recherches hors contexte et les identités ambiguës sont exclus. Un numéro SxxExx ne suffit jamais à établir une lecture VOD.
+Le compagnon 0.2.0 observe toute l'utilisation de TiviMate au premier plan, en direct comme en VOD : événements d'interface et relevés textuels chaque seconde. Les changements rapides sont regroupés sans abandonner le dernier changement. Les relevés inchangés ne produisent qu'un signal de vie toutes les 30 secondes. Hors de TiviMate, seule la fenêtre active est vérifiée toutes les cinq secondes ; aucun texte des autres applications n'est parcouru.
+
+Le serveur relève les événements toutes les cinq secondes au premier plan et espace ces lectures à 15 secondes après un passage en arrière-plan. La lecture incrémentale évite de reparcourir tout le journal à chaque relève. Une mise à jour du serveur ne met pas automatiquement à jour l'APK : utiliser le bouton d'installation, qui conserve les données si la signature correspond. Il exige une navigation VOD, une sélection et un titre concordant dans le lecteur avec une position/durée et des métriques vidéo. Les titres simplement parcourus, la TV en direct, les recherches hors contexte et les identités ambiguës sont exclus. Un numéro SxxExx ne suffit jamais à établir une lecture VOD. La rubrique peut aussi être rétablie depuis le menu TV/Films/Séries si une seule rubrique est explicitement sélectionnée. Un focus seul ne prouve pas la rubrique. Une sélection par télécommande n'est utilisée qu'avec ce contexte et un titre concordant dans le lecteur. Une erreur de lecture ponctuelle conserve le contexte, mais impose une nouvelle observation au premier plan avant tout envoi.
 
 Scrob est interrogé pour identifier le média. Seule une correspondance exacte et unique du titre normalisé est acceptée. Une série nécessite aussi ses identifiants externes et l’épisode exact. Les variantes de titre non reconnues et les homonymes ne sont pas envoyés automatiquement. La source IPTV exacte n’est pas déduite d’une IP ; elle n’est pas nécessaire à l’identification canonique du média.
 
@@ -28,7 +30,7 @@ Scrob peut répercuter ces événements à ses autres intégrations activées. I
 
 ## Limites importantes
 
-- Lorsque TiviMate masque ses commandes, la position peut ne plus être accessible. Le relevé à 30 minutes ne crée alors aucune nouvelle progression. L’activité audio globale ne prouve ni le titre ni la position.
+- Lorsque TiviMate masque ses commandes, la position peut ne plus être accessible. L'intervalle d'envoi de 30 minutes ne crée alors aucune nouvelle progression ; il ne désactive pas l'observation entre deux envois. L’activité audio globale ne prouve ni le titre ni la position.
 - Une avance rapide augmente la position ; elle ne prouve pas que toutes les minutes ont été regardées.
 - L’absence de fin observée ne permet pas de marquer automatiquement le contenu vu. Un épisode suivant peut être reconnu sans nouveau clic si le lecteur expose explicitement le prochain numéro de la même série VOD déjà confirmée. Les enchaînements sans ces indices restent non identifiés.
 - Une perte de connexion, un écran superposé ou un changement d’application n’est pas interprété comme une fin de lecture. Scrob peut faire expirer sa session courante indépendamment.

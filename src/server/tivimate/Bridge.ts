@@ -6,7 +6,7 @@ import { writeFileAtomicSync } from '../util/atomicFile';
 import { emptyParser, type Observation, observe, type ParserState, type Reading } from './parser';
 import { identify, type ScrobItem, scrobRequest, scrobUrl } from './Scrob';
 export const PACKAGE = 'org.shieldcontroller.tivimate';
-export const APK_SHA256 = 'eda3faae18fff0acfdcbf8eac91877d3f5ea1ab94b1eb4cdbef5b6fee506b883';
+export const APK_SHA256 = 'a764a3be637981235b0b4ee8c2c5429ed0fb2d0f88f98107e46246d64e8c9b34';
 interface Session {
     id: string;
     key: string;
@@ -27,9 +27,11 @@ export interface RecordState {
     status: string;
     lastPoll: number;
     lastSent: number;
+    observerVersion?: number;
 }
 export class TivimateBridge {
     private busy = new Set<string>();
+    private nextPoll = new Map<string, number>();
     private timer?: ReturnType<typeof setInterval>;
     constructor(
         private readonly adb: Pick<AdbClient, 'shell' | 'installApk'>,
@@ -38,7 +40,7 @@ export class TivimateBridge {
     start(): void {
         this.timer = setInterval(() => {
             void this.tick();
-        }, 15000);
+        }, 5000);
         this.timer.unref();
     }
     stop(): void {
@@ -87,6 +89,7 @@ export class TivimateBridge {
             title: r.session?.reading.title ?? null,
             position: r.session?.reading.position ?? null,
             observedAt: r.session?.reading.at ?? null,
+            observerUpdateAvailable: (r.observerVersion ?? 1) < 2,
         };
     }
     async configure(serial: string, body: Record<string, unknown>) {
@@ -170,7 +173,13 @@ export class TivimateBridge {
         for (const file of files) {
             try {
                 const r: RecordState = JSON.parse(readFileSync(join(this.root, file), 'utf8'));
-                if (r.enabled && !r.pending && !this.busy.has(r.serial)) await this.poll(r.serial);
+                if (
+                    r.enabled &&
+                    !r.pending &&
+                    !this.busy.has(r.serial) &&
+                    Date.now() >= (this.nextPoll.get(r.serial) ?? 0)
+                )
+                    await this.poll(r.serial);
             } catch {
                 /* Per-device failure must not stop other configured devices. */
             }
@@ -192,6 +201,7 @@ export class TivimateBridge {
             if (!encoded) throw new Error('Observer unavailable');
             const batch = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
             if (batch.version !== 1 || !Array.isArray(batch.rows)) throw new Error('Invalid observer response');
+            r.observerVersion = Number.isSafeInteger(batch.observer_version) ? batch.observer_version : 1;
             if (Number.isSafeInteger(batch.last) && batch.last < r.cursor) {
                 r.cursor = 0;
                 r.parser = emptyParser();
@@ -240,6 +250,7 @@ export class TivimateBridge {
                   : 'Observation or Scrob unavailable';
         } finally {
             this.save(r);
+            this.nextPoll.set(serial, Date.now() + (r.parser.background ? 15000 : 5000));
             this.busy.delete(serial);
         }
     }

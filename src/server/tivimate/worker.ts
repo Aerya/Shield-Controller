@@ -20,7 +20,7 @@ const tick = async () => {
 void tick();
 const timer = setInterval(() => {
     void tick();
-}, 15000);
+}, 5000);
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
     process.on(signal, () => {
         clearInterval(timer);

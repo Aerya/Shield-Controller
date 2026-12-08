@@ -13,6 +13,8 @@ mkdir -p "$BUILD/classes" "$BUILD/gen" "$BUILD/dex" "$BUILD/test" "$TIVIMATE_SIG
 chmod 700 "$TIVIMATE_SIGNING_DIR"
 javac -d "$BUILD/test" "$ROOT/tivimate-companion/src/org/shieldcontroller/tivimate/TextFilter.java" "$ROOT/tivimate-companion/tests/TextFilterTest.java"
 java -cp "$BUILD/test" TextFilterTest
+javac -d "$BUILD/test" "$ROOT/tivimate-companion/src/org/shieldcontroller/tivimate/JournalCursor.java" "$ROOT/tivimate-companion/tests/JournalCursorTest.java"
+java -cp "$BUILD/test" JournalCursorTest
 "$TOOLS/aapt" package -f -m -M "$ROOT/tivimate-companion/AndroidManifest.xml" -S "$ROOT/tivimate-companion/res" -I "$JAR" -J "$BUILD/gen" -F "$BUILD/unsigned.apk"
 find "$ROOT/tivimate-companion/src" "$BUILD/gen" -name '*.java' > "$BUILD/sources"
 javac -source 8 -target 8 -Xlint:-options -classpath "$JAR" -d "$BUILD/classes" @"$BUILD/sources"

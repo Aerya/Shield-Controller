@@ -12,27 +12,28 @@ import org.json.*;
 /** Bounded, read-only export; other Android apps cannot read viewing history. */
 public final class EventStore extends ContentProvider {
   static final Object LOCK=new Object();
+  static final JournalCursor previousCursor=new JournalCursor(), currentCursor=new JournalCursor();
+  static void rotated() { previousCursor.reset(); currentCursor.reset(); }
   @Override public boolean onCreate(){return true;}
   @Override public Bundle call(String method,String arg,Bundle extras){
     if(Binder.getCallingUid()!=2000 && Binder.getCallingUid()!=0) throw new SecurityException("ADB shell only");
     if(!"events".equals(method)) throw new IllegalArgumentException("Unknown method");
     try {
       long after=Long.parseLong(arg==null?"0":arg); if(after<0) throw new IllegalArgumentException();
-      JSONArray rows=new JSONArray();long first=0;int bytes=0;
+      JSONArray rows=new JSONArray();long first=0;final int[] bytes={0};
       synchronized(LOCK){
-        files: for(String name:new String[]{"events.previous.jsonl","events.jsonl"}){
+        for(String name:new String[]{"events.previous.jsonl","events.jsonl"}){
           File file=new File(getContext().getFilesDir(),name);if(!file.exists())continue;
-          try(BufferedReader in=new BufferedReader(new InputStreamReader(new FileInputStream(file),StandardCharsets.UTF_8))){
-            String line;while((line=in.readLine())!=null){
-              JSONObject row=new JSONObject(line);long seq=row.getLong("seq");if(first==0)first=seq;
-              if(seq<=after)continue;
-              if(rows.length()>=100 || bytes+line.length()>180000)break files;
-              rows.put(row);bytes+=line.length();
-            }
-          }
+          JournalCursor cursor=name.equals("events.jsonl")?currentCursor:previousCursor;
+          boolean complete=cursor.read(file,after,line->new JSONObject(line).getLong("seq"),line->{
+            if(rows.length()>=100 || bytes[0]+line.length()>180000) return false;
+            rows.put(new JSONObject(line));bytes[0]+=line.length();return true;
+          });
+          if(first==0) first=cursor.first();
+          if(!complete || rows.length()>=100 || bytes[0]>=180000) break;
         }
       }
-      JSONObject result=new JSONObject();result.put("version",1);result.put("last",getContext().getSharedPreferences("sequence",0).getLong("last",0));result.put("first",first);result.put("rows",rows);
+      JSONObject result=new JSONObject();result.put("version",1);result.put("observer_version",2);result.put("last",getContext().getSharedPreferences("sequence",0).getLong("last",0));result.put("first",first);result.put("rows",rows);
       Bundle out=new Bundle();out.putString("payload",Base64.encodeToString(result.toString().getBytes(StandardCharsets.UTF_8),Base64.NO_WRAP));return out;
     }catch(Exception e){throw new IllegalArgumentException("Export unavailable");}
   }
