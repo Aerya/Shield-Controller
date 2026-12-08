@@ -350,3 +350,45 @@ describe('continuous foreground observations', () => {
         ).toBeNull();
     });
 });
+
+describe('foreground and background polling cadence', () => {
+    it.each([true, false])('does not add ADB latency to the polling interval (foreground=%s)', async (foreground) => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-poll-'));
+        let clock = now;
+        const date = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+        let seq = 0;
+        const shell = vi.fn(async (_serial, command) => {
+            clock += 200;
+            if (command === 'am get-current-user') return '0';
+            const event = row([], { seq: ++seq, time_ms: clock, kind: 'sample', tivimate_foreground: foreground });
+            return (
+                'payload=' +
+                Buffer.from(
+                    JSON.stringify({ version: 1, observer_version: 2, first: 1, last: seq, rows: [event] }),
+                ).toString('base64')
+            );
+        });
+        try {
+            const bridge = new TivimateBridge({ shell, installApk: vi.fn() }, root);
+            const r = bridge.read('test');
+            r.enabled = true;
+            bridge.save(r);
+            await bridge.tick();
+            clock = now + 5000;
+            await bridge.tick();
+            expect(shell).toHaveBeenCalledTimes(foreground ? 4 : 2);
+            if (!foreground) {
+                clock = now + 10000;
+                await bridge.tick();
+                expect(shell).toHaveBeenCalledTimes(2);
+                clock = now + 15000;
+                await bridge.tick();
+                expect(shell).toHaveBeenCalledTimes(4);
+            }
+            expect(bridge.status('test').observerUpdateAvailable).toBe(false);
+        } finally {
+            date.mockRestore();
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+});

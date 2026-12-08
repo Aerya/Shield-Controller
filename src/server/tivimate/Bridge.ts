@@ -188,6 +188,7 @@ export class TivimateBridge {
     async poll(serial: string): Promise<void> {
         if (this.busy.has(serial)) return;
         this.busy.add(serial);
+        const pollStartedAt = Date.now();
         const r = this.read(serial);
         try {
             if (!r.enabled || r.pending) return;
@@ -250,7 +251,9 @@ export class TivimateBridge {
                   : 'Observation or Scrob unavailable';
         } finally {
             this.save(r);
-            this.nextPoll.set(serial, Date.now() + (r.parser.background ? 15000 : 5000));
+            // Foreground devices are eligible at the next five-second tick. Adding
+            // another five seconds after ADB completes would skip that whole tick.
+            this.nextPoll.set(serial, r.parser.background ? pollStartedAt + 15000 : 0);
             this.busy.delete(serial);
         }
     }
