@@ -26,6 +26,16 @@ export function tivimatePanel(serial: string): HTMLElement {
     project.target = '_blank';
     project.rel = 'noopener noreferrer';
     panel.append(project);
+    panel.append(
+        el(
+            'p',
+            t(
+                'Observation stays active while TiviMate is in the foreground. Only text events are stored, with about 8 MiB of rotating logs; no images or videos are recorded. The interval below controls Scrob progress updates, not observation.',
+            ),
+        ),
+    );
+    const upgrade = el('p');
+    panel.append(upgrade);
     const fields = el('div');
     fields.className = 'tivimate-fields';
     panel.append(fields);
@@ -69,6 +79,9 @@ export function tivimatePanel(serial: string): HTMLElement {
             Number.isFinite(data.position) && data.observedAt
                 ? `${t('Last observed position')}: ${Math.floor(data.position / 60)}:${String(data.position % 60).padStart(2, '0')} · ${new Date(data.observedAt).toLocaleString()}`
                 : t('No observed position yet');
+        upgrade.textContent = data.observerUpdateAvailable
+            ? t('Update the TiviMate observer with the install button to enable continuous foreground sampling.')
+            : '';
         url.value = data.url;
         interval.value = String(data.intervalMinutes);
         key.value = '';

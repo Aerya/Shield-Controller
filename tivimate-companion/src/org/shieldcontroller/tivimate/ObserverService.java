@@ -20,24 +20,29 @@ public final class ObserverService extends AccessibilityService {
   private final Handler main=new Handler(Looper.getMainLooper());
   private HandlerThread writerThread;
   private Handler writer;
-  private long lastContent=-10000;
+  private long lastContent=-10000, lastRecorded=-30000;
+  private boolean foreground=false;
+  private final Runnable contentCapture=()->{lastContent=SystemClock.elapsedRealtime();capture("TYPE_WINDOW_CONTENT_CHANGED",null);};
   private String lastSnapshot="";
   private int pendingWrites=0;
 
   private final Runnable pulse=new Runnable() { public void run() {
-    capture("heartbeat",null);
-    main.postDelayed(this,30000);
+    capture("sample",null);
+    main.postDelayed(this,foreground?1000:5000);
   }};
   @Override protected void onServiceConnected() {
     writerThread=new HandlerThread("TiviMateObserverWriter"); writerThread.start(); writer=new Handler(writerThread.getLooper());
     capture("connected",null);
-    main.postDelayed(pulse,30000);
+    main.postDelayed(pulse,1000);
   }
   @Override public void onAccessibilityEvent(AccessibilityEvent event) {
     if (event==null || !TARGET.contentEquals(event.getPackageName()==null?"":event.getPackageName())) return;
     if (String.valueOf(event.getClassName()).contains("Subtitle")) return;
     if (event.getEventType()==AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
-      long now=SystemClock.elapsedRealtime(); if(now-lastContent<2000) return; lastContent=now;
+      long now=SystemClock.elapsedRealtime();
+      main.removeCallbacks(contentCapture);
+      if(now-lastContent<500) { main.postDelayed(contentCapture,500-(now-lastContent)); return; }
+      lastContent=now;
     }
     capture(AccessibilityEvent.eventTypeToString(event.getEventType()),event);
   }
@@ -51,6 +56,7 @@ public final class ObserverService extends AccessibilityService {
       root=getRootInActiveWindow();
       boolean target=root!=null && TARGET.contentEquals(root.getPackageName()==null?"":root.getPackageName());
       row.put("tivimate_foreground",target);
+      foreground=target;
       JSONArray nodes=new JSONArray(); boolean sensitive=false;
       if(target) {
         ArrayDeque<AccessibilityNodeInfo> q=new ArrayDeque<>();q.add(AccessibilityNodeInfo.obtain(root));int visited=0;
@@ -82,8 +88,15 @@ public final class ObserverService extends AccessibilityService {
         JSONArray labels=new JSONArray();for(CharSequence t:event.getText()){String v=TextFilter.safe(t);if(!v.isEmpty() && !TextFilter.sensitiveLabel(v)) labels.put(v);if(labels.length()>=6)break;}
         row.put("event_text",labels);row.put("event_class",String.valueOf(event.getClassName()));
       }
-      String snapshot=nodes.toString();boolean same=snapshot.equals(lastSnapshot);row.put("same_snapshot",same);
-      row.put("nodes",nodes);lastSnapshot=snapshot;
+      String snapshot=nodes.toString();boolean same=(snapshot+":"+target+":"+row.optBoolean("music_active_global")).equals(lastSnapshot);row.put("same_snapshot",same);
+      long now=SystemClock.elapsedRealtime();
+      boolean periodic=kind.equals("sample");
+      // Record changes (including pause/resume) immediately; unchanged samples only keep a heartbeat.
+      String identity=snapshot+":"+target+":"+row.optBoolean("music_active_global");
+      boolean changed=!identity.equals(lastSnapshot);
+      if(periodic && !changed && now-lastRecorded<30000) return;
+      if(periodic && !changed) row.put("kind","heartbeat");
+      row.put("nodes",nodes);lastSnapshot=identity;lastRecorded=now;
       append(row);
     } catch(Exception ignored) {
       try{JSONObject error=new JSONObject();error.put("kind","read_error");error.put("time_ms",System.currentTimeMillis());append(error);}catch(Exception unused){}
@@ -100,7 +113,7 @@ public final class ObserverService extends AccessibilityService {
         if(!prefs.edit().putLong("last",seq).commit()) return;
         entry.put("seq",seq);
         File current=new File(getFilesDir(),"events.jsonl");
-        if(current.length()>4*1024*1024){File old=new File(getFilesDir(),"events.previous.jsonl");if(old.exists())old.delete();current.renameTo(old);}
+        if(current.length()>4*1024*1024){File old=new File(getFilesDir(),"events.previous.jsonl");if(old.exists())old.delete();current.renameTo(old);EventStore.rotated();}
         try(FileOutputStream out=new FileOutputStream(current,true)){out.write((entry.toString()+"\n").getBytes(StandardCharsets.UTF_8));}
       }
     } catch(Exception ignored) {} finally {main.post(new Runnable() { public void run() {pendingWrites--;} });} } });
