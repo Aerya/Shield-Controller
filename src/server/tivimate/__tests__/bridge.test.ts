@@ -235,7 +235,7 @@ describe('return from background', () => {
         });
     });
     it('still rejects TV, mismatches, expired context and observer resets on return', () => {
-        for (const kind of ['connected', 'read_error', 'expired']) {
+        for (const kind of ['connected', 'expired']) {
             const s = state();
             observe(s, frame());
             observe(s, row([], { kind }));
@@ -277,6 +277,117 @@ describe('return from background', () => {
             expect(bridge.status('test').status).toBe('Waiting for confirmed VOD context');
             expect(fetcher).not.toHaveBeenCalled();
         } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+});
+
+describe('continuous foreground observations', () => {
+    const navigation = (selected: string) =>
+        ['TV', 'Films', 'Séries'].map((text) => ({ text, selected: text === selected }));
+    it('recovers VOD from the selected navigation sidebar without a click', () => {
+        const s = emptyParser();
+        observe(s, { ...row([]), kind: 'sample', nodes: navigation('Séries') });
+        observe(s, { ...row([], { kind: 'TYPE_VIEW_FOCUSED', event_text: [episode] }), nodes: navigation('Séries') });
+        expect(observe(s, { ...frame(), kind: 'sample' })).toMatchObject({ episode: 1, position: 73 });
+    });
+    it('recovers the selected poster from a sample but never reports the catalogue as playback', () => {
+        const s = emptyParser();
+        const catalogue = {
+            ...row([]),
+            kind: 'sample',
+            nodes: [...navigation('Séries'), { text: episode, focused: true }],
+        };
+        expect(observe(s, catalogue)).toBeNull();
+        expect(observe(s, { ...frame(), kind: 'sample' })).toMatchObject({ episode: 1 });
+        observe(s, { ...row([]), kind: 'sample', nodes: navigation('TV') });
+        expect(observe(s, frame())).toBeNull();
+    });
+    it('never classifies focused navigation or a lone programme label as VOD', () => {
+        for (const nodes of [
+            [{ text: 'Séries', selected: true }],
+            navigation('').map((n) => ({ ...n, focused: n.text === 'Séries' })),
+            navigation('TV').map((n) => ({ ...n, selected: true })),
+        ]) {
+            const s = emptyParser();
+            observe(s, { ...row([]), nodes });
+            observe(s, row([], { kind: 'TYPE_VIEW_FOCUSED', event_text: [episode] }));
+            expect(observe(s, frame())).toBeNull();
+        }
+    });
+    it('clears VOD when the visible navigation explicitly selects TV', () => {
+        const s = state();
+        observe(s, { ...row([]), kind: 'sample', nodes: navigation('TV') });
+        expect(s.section).toBe('tv');
+        expect(observe(s, frame())).toBeNull();
+    });
+    it('keeps confirmed context across one read error but requires a fresh foreground player', () => {
+        const s = state();
+        observe(s, frame());
+        expect(observe(s, row([], { kind: 'read_error' }))).toBeNull();
+        expect(observe(s, { seq: 2, time_ms: now, kind: 'sample', same_snapshot: true })).toBeNull();
+        expect(observe(s, { ...frame(), kind: 'sample', music_active_global: false })).toMatchObject({
+            position: 73,
+            paused: true,
+        });
+    });
+    it('retains the clicked title when focus moves to unrelated controls', () => {
+        const s = state();
+        observe(s, row([], { kind: 'TYPE_VIEW_FOCUSED', event_text: ['Unrelated control label'] }));
+        expect(observe(s, { ...frame(), kind: 'sample' })).toMatchObject({ episode: 1 });
+    });
+    it('refreshes context only from actual player observations during long sessions', () => {
+        const s = state();
+        expect(observe(s, { ...frame(), kind: 'sample', time_ms: now + 5 * 3600000 })).not.toBeNull();
+        expect(observe(s, { ...frame(), kind: 'sample', time_ms: now + 10 * 3600000 })).not.toBeNull();
+        const expired = state();
+        observe(expired, frame());
+        expect(
+            observe(expired, {
+                ...row(['Example Show S02E02', '1920x1080', '00:02', '/', '1:00:00']),
+                time_ms: now + 7 * 3600000,
+            }),
+        ).toBeNull();
+    });
+});
+
+describe('foreground and background polling cadence', () => {
+    it.each([true, false])('does not add ADB latency to the polling interval (foreground=%s)', async (foreground) => {
+        const root = mkdtempSync(join(tmpdir(), 'tivimate-poll-'));
+        let clock = now;
+        const date = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+        let seq = 0;
+        const shell = vi.fn(async (_serial, command) => {
+            clock += 200;
+            if (command === 'am get-current-user') return '0';
+            const event = row([], { seq: ++seq, time_ms: clock, kind: 'sample', tivimate_foreground: foreground });
+            return (
+                'payload=' +
+                Buffer.from(
+                    JSON.stringify({ version: 1, observer_version: 2, first: 1, last: seq, rows: [event] }),
+                ).toString('base64')
+            );
+        });
+        try {
+            const bridge = new TivimateBridge({ shell, installApk: vi.fn() }, root);
+            const r = bridge.read('test');
+            r.enabled = true;
+            bridge.save(r);
+            await bridge.tick();
+            clock = now + 5000;
+            await bridge.tick();
+            expect(shell).toHaveBeenCalledTimes(foreground ? 4 : 2);
+            if (!foreground) {
+                clock = now + 10000;
+                await bridge.tick();
+                expect(shell).toHaveBeenCalledTimes(2);
+                clock = now + 15000;
+                await bridge.tick();
+                expect(shell).toHaveBeenCalledTimes(4);
+            }
+            expect(bridge.status('test').observerUpdateAvailable).toBe(false);
+        } finally {
+            date.mockRestore();
             rmSync(root, { recursive: true, force: true });
         }
     });
