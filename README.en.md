@@ -203,3 +203,5 @@ Opening the DNS panel automatically detects public IPs and DNS resolvers through
 ### TiviMate to Scrob tracking (experimental)
 
 The **TiviMate / Scrob** button on each device card configures VOD tracking per device: passive Android companion, Scrob URL/API key and a progress interval up to 30 minutes. Live TV and ambiguous identities are excluded. Hidden positions are never extrapolated; completion requires observed evidence. French/English navigation labels are supported. Android 8+ and the primary Android user are required. The server stores private state under `DATA_ROOT/tivimate`; its API never returns the saved key. Disable sync and observation separately from the panel. See the [integration notes and limitations](docs/integrations/tivimate-scrob.md) (French).
+
+Observation stays active throughout foreground TiviMate use: UI events and one-second text samples, with foreground detection. No images or videos are recorded; Android logs rotate within about 8 MiB. The progress interval controls Scrob updates, not observation. After updating the server, use the install button to update the Android companion.

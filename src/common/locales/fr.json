@@ -978,6 +978,8 @@
     "Scrob URL": "URL de Scrob",
     "Scrob API key (leave empty to keep)": "Clé API Scrob (laisser vide pour la conserver)",
     "Progress interval (minutes)": "Intervalle de progression (minutes)",
+    "Observation stays active while TiviMate is in the foreground. Only text events are stored, with about 8 MiB of rotating logs; no images or videos are recorded. The interval below controls Scrob progress updates, not observation.": "L'observation reste active tant que TiviMate est au premier plan. Seuls des événements textuels sont conservés dans environ 8 Mio de journaux avec rotation ; aucune image ni vidéo n'est enregistrée. L'intervalle ci-dessous règle les envois de progression vers Scrob, pas l'observation.",
+    "Update the TiviMate observer with the install button to enable continuous foreground sampling.": "Mettez à jour l'observateur TiviMate avec le bouton d'installation pour activer les relevés continus au premier plan.",
     "Install TiviMate observer": "Installer l’observateur TiviMate",
     "Enable TiviMate observation": "Activer l’observation TiviMate",
     "Save and enable Scrob sync": "Enregistrer et activer la synchronisation Scrob",

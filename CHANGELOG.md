@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+- Keep foreground TiviMate polling on every five-second tick without adding ADB execution time to the delay; cover background cadence as well.
+- Improve TiviMate foreground tracking with one-second text samples and UI events, recovery after transient read errors, selected-navigation recognition and incremental bounded-log reads. Update the Android companion to enable sampling; no images or videos are recorded.
 - Improve TiviMate / Scrob form spacing and URL width, explain when to display playback controls, and link to Scrob Arvio.
 
 - Add a dedicated TiviMate / Scrob button on each connected device card to open VOD tracking and its configuration.
