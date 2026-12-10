@@ -14,6 +14,8 @@ Mise à jour des certificats et des composants TLS des images après l’inciden
 
 [Détails de l’incident](https://emudhra.we-have-a-problem.com/) · [TLS checks](security/emudhra/README.md)
 
+La chaîne de validation utilise Biome 2.6.10 et Playwright 1.65.2 ; les dépendances serveur incluent ws 8.23.1 et @sigstore/tuf 5.0.2. Le schéma de configuration Biome suit la version installée.
+
 ## Fonctions
 
 - Aperçu de l’écran et télécommande : pavé directionnel, clavier et saisie de texte
