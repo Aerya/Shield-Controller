@@ -310,7 +310,7 @@ jobs:
           node scripts/extract-changelog.mjs ${{ github.ref_name }} $UNSIGNED_FLAG > release-notes.md
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           # v0.1.23 (item 8 of §1e): no prerelease flag for beta tags. Velopack
           # does NOT query /releases/latest (an earlier version of this comment
