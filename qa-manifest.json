@@ -30,7 +30,7 @@
         "fast": "tests/e2e"
     },
     "runner": {
-        "playwrightVersion": "1.65.1",
+        "playwrightVersion": "1.65.2",
         "browsers": [
             "chromium"
         ]
