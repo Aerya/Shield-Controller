@@ -6,7 +6,7 @@
 
 | | |
 | --- | --- |
-| **Télécommande et collage de texte**<br>[![Télécommande et collage de texte](../assets/screenshots/remote-control.png)](../assets/screenshots/remote-control.png) | **Accueil et découverte réseau**<br>[![Accueil et découverte réseau](../assets/screenshots/overview.png)](../assets/screenshots/overview.png) |
+| **Télécommande et collage de texte**<br>[![Télécommande et collage de texte](../assets/screenshots/remote-control-fr.webp)](../assets/screenshots/remote-control-fr.webp) | **Accueil et découverte réseau**<br>[![Accueil et découverte réseau](../assets/screenshots/overview.png)](../assets/screenshots/overview.png) |
 | **Terminal ADB**<br>[![Terminal ADB](../assets/screenshots/terminal.png)](../assets/screenshots/terminal.png) | **Explorateur de fichiers**<br>[![Explorateur de fichiers](../assets/screenshots/files.png)](../assets/screenshots/files.png) |
 | **IP publiques et DNS IPv4/IPv6**<br>[![IP publiques et DNS IPv4/IPv6](../assets/screenshots/dns.png)](../assets/screenshots/dns.png) | **Applications et installation d’APK**<br>[![Applications et installation d’APK](../assets/screenshots/applications.png)](../assets/screenshots/applications.png) |
 | **Configuration du flux**<br>[![Configuration du flux](../assets/screenshots/stream-settings.png)](../assets/screenshots/stream-settings.png) | **Capture d’écran avec aperçu**<br>[![Capture d’écran avec aperçu](../assets/screenshots/screenshot.png)](../assets/screenshots/screenshot.png) |

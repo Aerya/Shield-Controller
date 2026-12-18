@@ -4,7 +4,7 @@
 
 Pilotez votre NVIDIA Shield ou votre Android TV depuis un navigateur. Collez une URL avec le clavier du PC, installez un APK par glisser-déposer ou changez l’application qui s’ouvre avec le bouton Home.
 
-[![Télécommande et aperçu de la Shield](assets/screenshots/remote-control.png)](docs/guide.fr.md)
+[![Télécommande et aperçu de la Shield](assets/screenshots/remote-control-fr.webp)](docs/guide.fr.md)
 
 ## Démarrer avec Docker
 

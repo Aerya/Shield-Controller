@@ -4,7 +4,7 @@
 
 Control your NVIDIA Shield or Android TV from a browser. Paste a URL from your computer, drag and drop an APK to install it, or choose which app opens when you press Home.
 
-[![Shield screen preview and remote control](assets/screenshots/remote-control.png)](docs/guide.en.md)
+[![Shield screen preview and remote control](assets/screenshots/remote-control-en.webp)](docs/guide.en.md)
 
 ## Start with Docker
 
